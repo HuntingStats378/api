@@ -1875,6 +1875,33 @@ if ((cmd === "!slashn" || cmd === "!sn") && arg) {
     message.channel.send(converted);
 }
 
+if ((cmd === "!duration" || cmd === "!du") && arg) {
+    const timeParts = arg.trim().split(":").map(num => parseInt(num, 10));
+    const isValid = timeParts.every(num => !isNaN(num) && num >= 0);
+
+    if (isValid && timeParts.length === 2) {
+        // MM:SS format (e.g., 09:25 -> 565 seconds)
+        const [minutes, seconds] = timeParts;
+        if (seconds < 60) {
+            const totalSeconds = (minutes * 60) + seconds;
+            message.channel.send(`${totalSeconds}`);
+        } else {
+            message.channel.send("Invalid format! Seconds must be between 00 and 59.");
+        }
+    } else if (isValid && timeParts.length === 3) {
+        // HH:MM:SS format (e.g., 00:09:25 -> 565 seconds)
+        const [hours, minutes, seconds] = timeParts;
+        if (minutes < 60 && seconds < 60) {
+            const totalSeconds = (hours * 3600) + (minutes * 60) + seconds;
+            message.channel.send(`${totalSeconds}`);
+        } else {
+            message.channel.send("Invalid format! Minutes and seconds must be between 00 and 59.");
+        }
+    } else {
+        message.channel.send("Invalid time format! Use `MM:SS` or `HH:MM:SS` (e.g., `!du 09:25` or `!duration 00:09:25`).");
+    }
+}
+    
 if ((cmd === "!archives" || cmd === "!ac") && arg) {
 
     const lookup = archiveIndex.get(arg);
