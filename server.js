@@ -1901,6 +1901,142 @@ if ((cmd === "!duration" || cmd === "!du") && arg) {
         message.channel.send("Invalid time format! Use `MM:SS` or `HH:MM:SS` (e.g., `!du 09:25` or `!duration 00:09:25`).");
     }
 }
+
+if ((cmd === "!prearchives" || cmd === "!pa") && arg) {
+    try {
+        // Path to your master text file containing all IDs and URLs
+        const filePath = path.join(__dirname, 'pre.txt');
+
+        if (!fs.existsSync(filePath)) {
+            return message.reply("The archive database file was not found.");
+        }
+
+        const targetId = arg.trim();
+        const fileData = fs.readFileSync(filePath, 'utf-8');
+        const lines = fileData.split(/\r?\n/);
+
+        // Collect all URLs belonging to the requested ID
+        const matchedUrls = [];
+        for (const line of lines) {
+            if (!line.trim()) continue;
+
+            const [id, url] = line.trim().split(/\s+/);
+            if (id === targetId && url) {
+                matchedUrls.push(url);
+            }
+        }
+
+        // Return "Archive not found." if ID doesn't exist in the file
+        if (matchedUrls.length === 0) {
+            return message.reply("Archive not found.");
+        }
+
+        const totalCount = matchedUrls.length;
+        const displayLimit = 10;
+        const displayUrls = matchedUrls.slice(0, displayLimit);
+
+        // 1. Build the Discord channel preview message
+        let responseMessage = `**${targetId}** (#1)\n`;
+        responseMessage += `Found **${totalCount.toLocaleString()}** archive URLs.\n\n`;
+
+        displayUrls.forEach((url, index) => {
+            responseMessage += `${index + 1}. <${url}>\n`;
+        });
+
+        const attachments = [];
+
+        // 2. Add extra count note if exceeding preview limit
+        if (totalCount > displayLimit) {
+            const extraCount = totalCount - displayLimit;
+            responseMessage += `\n...and ${extraCount.toLocaleString()} more in the attached txt.`;
+        }
+
+        // 3. Generate and attach the text file containing ALL archives for this ID
+        const fileContent = matchedUrls.map((url, i) => `${i + 1}. ${url}`).join('\n');
+        const fileBuffer = Buffer.from(fileContent, 'utf-8');
+
+        const archiveFile = new AttachmentBuilder(fileBuffer, { name: `${targetId}.txt` });
+        attachments.push(archiveFile);
+
+        // Send message with text file attached
+        await message.channel.send({
+            content: responseMessage,
+            files: attachments
+        });
+
+    } catch (error) {
+        console.error("Error executing !prearchives command:", error);
+        message.reply("An error occurred while fetching the archives.");
+    }
+}
+
+if ((cmd === "!mirrorarchives" || cmd === "!ma") && arg) {
+    try {
+        // Path to your master text file containing all IDs and URLs
+        const filePath = path.join(__dirname, 'mirror.txt');
+
+        if (!fs.existsSync(filePath)) {
+            return message.reply("The archive database file was not found.");
+        }
+
+        const targetId = arg.trim();
+        const fileData = fs.readFileSync(filePath, 'utf-8');
+        const lines = fileData.split(/\r?\n/);
+
+        // Collect all URLs belonging to the requested ID
+        const matchedUrls = [];
+        for (const line of lines) {
+            if (!line.trim()) continue;
+
+            const [id, url] = line.trim().split(/\s+/);
+            if (id === targetId && url) {
+                matchedUrls.push(url);
+            }
+        }
+
+        // Return "Archive not found." if ID doesn't exist in the file
+        if (matchedUrls.length === 0) {
+            return message.reply("Archive not found.");
+        }
+
+        const totalCount = matchedUrls.length;
+        const displayLimit = 10;
+        const displayUrls = matchedUrls.slice(0, displayLimit);
+
+        // 1. Build the Discord channel preview message
+        let responseMessage = `**${targetId}** (#1)\n`;
+        responseMessage += `Found **${totalCount.toLocaleString()}** archive URLs.\n\n`;
+
+        displayUrls.forEach((url, index) => {
+            responseMessage += `${index + 1}. <${url}>\n`;
+        });
+
+        const attachments = [];
+
+        // 2. Add extra count note if exceeding preview limit
+        if (totalCount > displayLimit) {
+            const extraCount = totalCount - displayLimit;
+            responseMessage += `\n...and ${extraCount.toLocaleString()} more in the attached txt.`;
+        }
+
+        // 3. Generate and attach the text file containing ALL archives for this ID
+        const fileContent = matchedUrls.map((url, i) => `${i + 1}. ${url}`).join('\n');
+        const fileBuffer = Buffer.from(fileContent, 'utf-8');
+
+        const archiveFile = new AttachmentBuilder(fileBuffer, { name: `${targetId}.txt` });
+        attachments.push(archiveFile);
+
+        // Send message with text file attached
+        await message.channel.send({
+            content: responseMessage,
+            files: attachments
+        });
+
+    } catch (error) {
+        console.error("Error executing !mirrorarchives command:", error);
+        message.reply("An error occurred while fetching the archives.");
+    }
+}
     
 if ((cmd === "!archives" || cmd === "!ac") && arg) {
 
