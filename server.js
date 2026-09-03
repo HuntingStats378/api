@@ -1905,7 +1905,7 @@ if ((cmd === "!duration" || cmd === "!du") && arg) {
 if ((cmd === "!prearchives" || cmd === "!pa") && arg) {
     try {
         // Path to your master text file containing all IDs and URLs
-        const filePath = path.join(__dirname, 'pre.txt');
+        const filePath = path.join(__dirname, './files/pre.txt');
 
         if (!fs.existsSync(filePath)) {
             return message.reply("The archive database file was not found.");
@@ -1973,7 +1973,7 @@ if ((cmd === "!prearchives" || cmd === "!pa") && arg) {
 if ((cmd === "!mirrorarchives" || cmd === "!ma") && arg) {
     try {
         // Path to your master text file containing all IDs and URLs
-        const filePath = path.join(__dirname, 'mirror.txt');
+        const filePath = path.join(__dirname, './files/mirror.txt');
 
         if (!fs.existsSync(filePath)) {
             return message.reply("The archive database file was not found.");
