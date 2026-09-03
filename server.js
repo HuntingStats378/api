@@ -1936,7 +1936,7 @@ if ((cmd === "!prearchives" || cmd === "!pa") && arg) {
         const displayUrls = matchedUrls.slice(0, displayLimit);
 
         // 1. Build the Discord channel preview message
-        let responseMessage = `**${targetId}** (#1)\n`;
+        let responseMessage = `**${targetId}**\n`;
         responseMessage += `Found **${totalCount.toLocaleString()}** archive URLs.\n\n`;
 
         displayUrls.forEach((url, index) => {
@@ -2004,7 +2004,7 @@ if ((cmd === "!mirrorarchives" || cmd === "!ma") && arg) {
         const displayUrls = matchedUrls.slice(0, displayLimit);
 
         // 1. Build the Discord channel preview message
-        let responseMessage = `**${targetId}** (#1)\n`;
+        let responseMessage = `**${targetId}**\n`;
         responseMessage += `Found **${totalCount.toLocaleString()}** archive URLs.\n\n`;
 
         displayUrls.forEach((url, index) => {
