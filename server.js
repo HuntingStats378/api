@@ -1951,8 +1951,8 @@ if ((cmd === "!prearchives" || cmd === "!pa") && arg) {
             responseMessage += `\n...and ${extraCount.toLocaleString()} more in the attached txt.`;
         }
 
-        // 3. Generate and attach the text file containing ALL archives for this ID
-        const fileContent = matchedUrls.map((url, i) => `${i + 1}. ${url}`).join('\n');
+        // 3. Generate and attach the text file containing ONLY raw URLs (one per line)
+        const fileContent = matchedUrls.join('\n');
         const fileBuffer = Buffer.from(fileContent, 'utf-8');
 
         const archiveFile = new AttachmentBuilder(fileBuffer, { name: `${targetId}.txt` });
@@ -2019,8 +2019,8 @@ if ((cmd === "!mirrorarchives" || cmd === "!ma") && arg) {
             responseMessage += `\n...and ${extraCount.toLocaleString()} more in the attached txt.`;
         }
 
-        // 3. Generate and attach the text file containing ALL archives for this ID
-        const fileContent = matchedUrls.map((url, i) => `${i + 1}. ${url}`).join('\n');
+        // 3. Generate and attach the text file containing ONLY raw URLs (one per line)
+        const fileContent = matchedUrls.join('\n');
         const fileBuffer = Buffer.from(fileContent, 'utf-8');
 
         const archiveFile = new AttachmentBuilder(fileBuffer, { name: `${targetId}.txt` });
