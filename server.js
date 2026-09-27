@@ -882,6 +882,11 @@ app.get("/api/twitter/user/:id", async (req, res) => {
   res.json(await fetchtwitteruser(id));
 });
 
+app.get("/api/shitter/user/chris", async (req, res) => {
+  const isTrue = Math.random() < 0.5;
+  res.send(isTrue.toString());
+});
+
 async function fetchyoutubeapivideo(videoId) {
   try {
     const data = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails,status&id=${videoId}&key=${YOUTUBE_API_KEY}`);
