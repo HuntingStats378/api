@@ -1521,11 +1521,13 @@ CLIENT_2005_CLAIMER.on("messageCreate", async (message) => {
 
   const parts = message.content.trim().split(" ");
   const cmd = parts[0];
-  const arg = parts.slice(1).join(" "); // Joins remaining split parts so multi-word args stay intact
+  const arg = parts.slice(1).join(" ");
   if (!cmd) return;
 
-  if ((cmd === "!try") && arg) {
-    if (message.attachments.size === 0) {
+  const hasAttachments = message.attachments.size > 0;
+
+  if ((cmd === "!try") && (arg || hasAttachments)) {
+    if (!hasAttachments) {
       return message.reply('Please attach one or more `.txt` files to process.');
     }
 
@@ -1554,8 +1556,8 @@ CLIENT_2005_CLAIMER.on("messageCreate", async (message) => {
     });
   }
 
-  if ((cmd === "!notry") && arg) {
-    if (message.attachments.size === 0) {
+  if ((cmd === "!notry") && (arg || hasAttachments)) {
+    if (!hasAttachments) {
       return message.reply('Please attach one or more `.txt` files to process.');
     }
 
