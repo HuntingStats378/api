@@ -1458,12 +1458,131 @@ function reply(target, content) {
   if (target.isRepliable()) return target.reply(content);
 }
 
+// Helper function to read files, identify claimed users, and extract filtered combos
+async function parseClaimAttachments(attachments) {
+  const fileTexts = [];
+  const claimedUsers = new Set();
+
+  for (const [, attachment] of attachments) {
+    if (!attachment.name.endsWith('.txt')) continue;
+
+    try {
+      const response = await fetch(attachment.url);
+      const text = await response.text();
+      fileTexts.push(text);
+
+      const lines = text.split(/\r?\n/);
+      lines.forEach((line) => {
+        const lower = line.toLowerCase();
+        if (lower.includes('successfully claimed') || lower.includes('claimed!') || lower.includes('already known') || lower.includes('known:')) {
+          const combo = line.split(' - ')[0].trim();
+          const username = combo.split(':')[0].trim().toLowerCase();
+          if (username) {
+            claimedUsers.add(username);
+          }
+        }
+      });
+    } catch (err) {
+      console.error(`Error reading file ${attachment.name}:`, err);
+    }
+  }
+
+  return { fileTexts, claimedUsers };
+}
+
+// Helper to filter lines based on command type and exclude claimed users
+function extractCombos(fileTexts, claimedUsers, filterFn) {
+  const combos = [];
+
+  fileTexts.forEach((text) => {
+    const lines = text.split(/\r?\n/);
+    lines.forEach((line) => {
+      const lower = line.toLowerCase();
+      const parts = line.split(' - ');
+      const combo = parts[0].trim();
+      const username = combo.split(':')[0].trim().toLowerCase();
+
+      if (claimedUsers.has(username)) return;
+
+      if (filterFn(lower)) {
+        if (combo) {
+          combos.push(combo);
+        }
+      }
+    });
+  });
+
+  return combos;
+}
+
 // ===== TEXT COMMANDS =====
 CLIENT_2005_CLAIMER.on("messageCreate", async (message) => {
   if (message.author.bot) return;
 
-  const [cmd, arg] = message.content.split(" ");
+  const parts = message.content.trim().split(" ");
+  const cmd = parts[0];
+  const arg = parts.slice(1).join(" "); // Joins remaining split parts so multi-word args stay intact
   if (!cmd) return;
+
+  if ((cmd === "!try") && arg) {
+    if (message.attachments.size === 0) {
+      return message.reply('Please attach one or more `.txt` files to process.');
+    }
+
+    const { fileTexts, claimedUsers } = await parseClaimAttachments(message.attachments);
+
+    // Matches Skipped or Login Locked combos
+    const combosToTry = extractCombos(fileTexts, claimedUsers, (line) =>
+      line.includes('skipped') || line.includes('login locked')
+    );
+
+    if (combosToTry.length === 0) {
+      return message.reply('No skipped or locked combos found (or all matching users were claimed).');
+    }
+
+    const fileBuffer = Buffer.from(combosToTry.join('\n'), 'utf-8');
+    const fileAttachment = new AttachmentBuilder(fileBuffer, { name: 'combos_to_try.txt' });
+
+    let statusMsg = `Found **${combosToTry.length}** combos login locked/skipped to try:`;
+    if (claimedUsers.size > 0) {
+      statusMsg += `\n*(Excluded combos for claimed users: ${Array.from(claimedUsers).join(', ')})*`;
+    }
+
+    return message.reply({
+      content: statusMsg,
+      files: [fileAttachment]
+    });
+  }
+
+  if ((cmd === "!notry") && arg) {
+    if (message.attachments.size === 0) {
+      return message.reply('Please attach one or more `.txt` files to process.');
+    }
+
+    const { fileTexts, claimedUsers } = await parseClaimAttachments(message.attachments);
+
+    // Matches Already tried or Incorrect password combos
+    const combosNotToTry = extractCombos(fileTexts, claimedUsers, (line) =>
+      line.includes('already tried') || line.includes('incorrect password')
+    );
+
+    if (combosNotToTry.length === 0) {
+      return message.reply('No tried or incorrect combos found (or all matching users were claimed).');
+    }
+
+    const fileBuffer = Buffer.from(combosNotToTry.join('\n'), 'utf-8');
+    const fileAttachment = new AttachmentBuilder(fileBuffer, { name: 'combos_not_to_try.txt' });
+
+    let statusMsg = `Found **${combosNotToTry.length}** combos already tried/incorrect:`;
+    if (claimedUsers.size > 0) {
+      statusMsg += `\n*(Excluded combos for claimed users: ${Array.from(claimedUsers).join(', ')})*`;
+    }
+
+    return message.reply({
+      content: statusMsg,
+      files: [fileAttachment]
+    });
+  }
 
 if (cmd === "!id" && arg) {
     // Trim spaces and remove all commas from the input
