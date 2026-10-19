@@ -2005,7 +2005,21 @@ if ((cmd === "!duration" || cmd === "!du") && arg) {
     const timeParts = arg.trim().split(":").map(num => parseInt(num, 10));
     const isValid = timeParts.every(num => !isNaN(num) && num >= 0);
 
-    if (isValid && timeParts.length === 2) {
+    if (isValid && timeParts.length === 1) {
+        // Total seconds format (e.g., 218 -> 03:38)
+        const totalSeconds = timeParts[0];
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        let formatted;
+        if (hours > 0) {
+            formatted = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        } else {
+            formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+        message.channel.send(formatted);
+    } else if (isValid && timeParts.length === 2) {
         // MM:SS format (e.g., 09:25 -> 565 seconds)
         const [minutes, seconds] = timeParts;
         if (seconds < 60) {
@@ -2024,7 +2038,7 @@ if ((cmd === "!duration" || cmd === "!du") && arg) {
             message.channel.send("Invalid format! Minutes and seconds must be between 00 and 59.");
         }
     } else {
-        message.channel.send("Invalid time format! Use `MM:SS` or `HH:MM:SS` (e.g., `!du 09:25` or `!duration 00:09:25`).");
+        message.channel.send("Invalid time format! Use `MM:SS`, `HH:MM:SS`, or seconds (e.g., `!du 09:25`, `!duration 00:09:25`, or `!du 218`).");
     }
 }
 
