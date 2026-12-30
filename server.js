@@ -2333,7 +2333,7 @@ if (cmd === "!ccu" && arg) {
 
       const timestamp = formatUTC(channel.snippet.publishedAt);
 
-      return message.reply(`\`${channel.id},${timestamp}\``);
+      return message.reply(`\`${channel.id}\t${timestamp}\``);
     }
 
     // --- MULTI usernames ---
