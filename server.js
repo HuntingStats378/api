@@ -2384,8 +2384,8 @@ if (cmd === "!ccu" && arg) {
 
     // Build final CSV-friendly output with two spaces before confirmation
     const output = results
-      .map(r => `${r.id},${r.timestamp},  "${confirmation}"`)
-      .join("\n");
+  .map(r => `${r.id}\t${r.timestamp}\t"${confirmation}"`)
+  .join("\n");
 
     return message.reply("```\n" + output + "\n```");
   }
