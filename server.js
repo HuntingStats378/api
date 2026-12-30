@@ -2333,7 +2333,7 @@ if (cmd === "!ccu" && arg) {
 
       const timestamp = formatUTC(channel.snippet.publishedAt);
 
-      return message.reply(`\`\`\`\n${channel.id}\t${timestamp}\n\`\`\``);
+      return message.reply(`${channel.id}\t${timestamp}`);
     }
 
     // --- MULTI usernames ---
@@ -2384,8 +2384,10 @@ if (cmd === "!ccu" && arg) {
 
     // Build final CSV-friendly output with two spaces before confirmation
     const output = results
-  .map(r => `\`${r.id}\t${r.timestamp}\t"${confirmation}"\``)
+  .map(r => `${r.id}\t${r.timestamp}\t${confirmation}`)
   .join("\n");
+
+return message.reply(output);
 
     return message.reply("```\n" + output + "\n```");
   }
