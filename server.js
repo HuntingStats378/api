@@ -967,6 +967,32 @@ app.get("/api/chat/youtube/channel/:channelId/studio", async (req, res) => {
   }
 });
 
+// API route for data
+app.get("/api/chat2/youtube/channel/:channelId", async (req, res) => {
+  try {
+    // Search for channel information
+    const response = await axios.get(
+  'https://www.googleapis.com/youtube/v3/channels',
+  {
+    params: {
+      part: 'snippet,statistics',
+      id: req.params.channelId,
+      key: YOUTUBE_API_KEY,
+    },
+  }
+);
+
+const channel = response.data.items?.[0];
+const channelName = channel?.snippet?.title;
+const subCount = channel?.statistics?.subscriberCount;
+      
+    res.send(`${channelName} has currently got ${abbreviateNumber(subCount)} subscribers!`);
+  } catch (error) {
+    console.error(error);
+    res.status(200).send("error lol");
+  }
+});
+
 app.get("/api/chat/countdown/:offset", async (req, res) => {
   try {
     const currentDate = new Date();
